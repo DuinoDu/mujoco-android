@@ -33,12 +33,19 @@ fi
 BUILD_DIR="$ROOT_DIR/build/android/$ABI"
 INSTALL_DIR="$BUILD_DIR/install"
 
+# Android/bionic does not advertise _POSIX_C_SOURCE the way MuJoCo's
+# localtime_r feature check expects (src/engine/engine_util_errmem.c), even
+# though bionic provides localtime_r. Define it so the POSIX branch is taken.
+ANDROID_C_FLAGS="-D_POSIX_C_SOURCE=200809L"
+
 cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$NDK_ROOT/build/cmake/android.toolchain.cmake" \
   -DANDROID_ABI="$ABI" \
   -DANDROID_PLATFORM="$API_LEVEL" \
   -DANDROID_STL=c++_shared \
   -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS="$ANDROID_C_FLAGS" \
+  -DCMAKE_CXX_FLAGS="$ANDROID_C_FLAGS" \
   -DCMAKE_INSTALL_PREFIX="$INSTALL_DIR" \
   -DBUILD_SHARED_LIBS=ON \
   -DMUJOCO_BUILD_SIMULATE=OFF \
